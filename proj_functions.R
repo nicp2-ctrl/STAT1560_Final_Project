@@ -7,14 +7,14 @@
 
 ## i need to add tests and stopping conditions to this, and i will soon!
 
-#' Extracting Conditional Probabilites of Binary Outcome Variables
+#' Extracting Conditional Probabilities of Binary Outcome Variables
 #' 
-#' @description This function extracts the probabilty that an event 
+#' @description This function extracts the probability that an event 
 #' will occur "given" certain conditions takes in a dataframe ("data"), 
 #' a binary outcome variable ("cond"), and, optionally one or more 
 #' variables on which the odds of the outcome variable will be 
-#' predicated on ("given"). It will return either a single probabilty 
-#' or a dataframe containing probabilties if the given variable(s) 
+#' predicated on ("given"). It will return either a single probability 
+#' or a dataframe containing probabilities if the given variable(s) 
 #' are categorical rather than binary.
 #' 
 #' @param data A dataframe containing the variables of interest.
@@ -32,9 +32,9 @@
 #' proportion. If the `given` argument is unused when 
 #' `categorical == TRUE` or if `given` is categorical and 
 #' `categorical == FALSE`, errors will be thrown.
-#' @param cond_true Indicates if we are looking for the probabilty
+#' @param cond_true Indicates if we are looking for the probability
 #' of `cond` being TRUE, corresponds to 1 in a binary var. 
-#' Default is TRUE. If `cond_true == FALSE` the probabilty of
+#' Default is TRUE. If `cond_true == FALSE` the probability of
 #' `cond == 0` will be calculated.
 #' @param given_true Indicates if we are looking for the prob
 #' of `cond` given that `given` is TRUE. Default is TRUE. If 
@@ -43,10 +43,9 @@
 #' would find the probability of `cond` given every single 
 #' conditional variable is NOT true.
 #' 
-#' @return Either a single number probabilty of `cond` given any 
+#' @return Either a single number probability of `cond` given any 
 #' conditional variables (if `categorical == FALSE`, the default) 
-#' or a dataframe of probabilties (if `categorical == TRUE`).
-# testing a potential function
+#' or a dataframe of probabilities (if `categorical == TRUE`).
 extract_prob <- function(data, 
                          cond, 
                          given = NULL, 
