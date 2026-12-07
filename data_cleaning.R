@@ -1,1 +1,127 @@
 
+###############################################################################
+# CLEANING AND PREPPING NSDUH DATA FOR ANALYSIS
+###############################################################################
+
+# load in data (just change the directory!)
+load("~/Downloads/Brown 26-27/STAT1560/final_proj/NSDUH_2025.Rdata")
+
+# 1. CLEANING DATA
+
+# renaming dataset from default
+nsduh <- NSDUH_2025
+
+# filtering data before to make the next steps potentially faster 
+nsduh <- nsduh %>%
+  # filtering for only respondents who had a SUD in past year (PY)
+  # 8,931 people, alligns with codebook
+  filter(UD5ILALANY == 1)
+
+nsduh <- nsduh %>%
+  # selecting vars of interest
+  select(UD5ILALANY , UD5ILLANY,  IRPYUD5ALC, UD5OPIANY2, UD5CNSANY , 
+         UD5TRQSDANY, SUTRTOSVPY3, INCOME, POVERTY3, UD5PSYANY ,
+         IRSEX, NEWRACE2, COUTYP6 , IRINSUR4 , IRALCAGE , 
+         FUALC18 , CATAG6 , IRPYUD5MRJ) %>%
+  # not many missing values, and most are coded as such 
+  na.omit()
+
+# renaming variables 
+nsduh <- nsduh %>%
+  rename("anySUD" = UD5ILALANY,
+         "drugSUD" = UD5ILLANY,
+         "alcSUD" = IRPYUD5ALC,
+         "opiSUD" = UD5OPIANY2,
+         "psySUD" = UD5PSYANY,
+         "sed_trq_SUD" = UD5TRQSDANY,
+         "stimSUD" = UD5CNSANY,
+         "marjSUD" = IRPYUD5MRJ,
+         "any_treat" = SUTRTOSVPY3,
+         "inc_lvl" = INCOME,
+         "pov_lvl" = POVERTY3,
+         "female" = IRSEX,
+         "race_eth" = NEWRACE2,
+         "metro_lvl" = COUTYP6,
+         "any_ins" = IRINSUR4,
+         "alc_age" = IRALCAGE,
+         "alc_b4_18" = FUALC18,
+         "age_cat" = CATAG6)
+
+# making new vars within dataset
+nsduh <- nsduh %>%
+  # making binary vars of categorical vars
+  
+  # income levels
+  mutate(inc_less_20k = ifelse(inc_lvl == 1, 1, 0)) %>%
+  mutate(inc_20k_49k = ifelse(inc_lvl == 2, 1, 0)) %>%
+  mutate(inc_50k_74k = ifelse(inc_lvl == 3, 1, 0)) %>%
+  mutate(inc_75k_or_more = ifelse(inc_lvl == 4, 1, 0)) %>%
+  
+  # race and ethnicity
+  mutate(white_nh = ifelse(race_eth == 1, 1, 0)) %>%
+  mutate(black_nh = ifelse(race_eth == 2, 1, 0)) %>%
+  mutate(native_nh = ifelse(race_eth == 3, 1, 0)) %>%
+  mutate(nat_hipi_nh = ifelse(race_eth == 4, 1, 0)) %>%
+  mutate(asian_nh = ifelse(race_eth == 5, 1, 0)) %>%
+  mutate(multi_nh = ifelse(race_eth == 6, 1, 0)) %>%
+  mutate(hisp_nh = ifelse(race_eth == 7, 1, 0)) %>%
+  
+  # metro_levels
+  mutate(lg_metro = ifelse(metro_lvl == 1, 1, 0)) %>%
+  mutate(sm_metro = ifelse(metro_lvl == 2, 1, 0)) %>%
+  mutate(no_metro = ifelse(metro_lvl == 3, 1, 0)) %>%
+  
+  # age categories
+  mutate(age12_17 = ifelse(age_cat == 1, 1, 0)) %>%
+  mutate(age18_25 = ifelse(age_cat == 2, 1, 0)) %>%
+  mutate(age26_34 = ifelse(age_cat == 3, 1, 0)) %>%
+  mutate(age35_49 = ifelse(age_cat == 4, 1, 0)) %>%
+  mutate(age50_64 = ifelse(age_cat == 5, 1, 0)) %>%
+  mutate(age64plus = ifelse(age_cat == 6, 1, 0)) %>%
+  
+  # TOTAL NUMBER OF SUDS
+  # using rowSums to add all ones for each respondent
+  # in given columns, selected with pick()
+  mutate(totalSUDs = rowSums(pick(alcSUD, opiSUD, sed_trq_SUD, 
+                                  stimSUD, psySUD, marjSUD ))) %>%
+  
+  # filtering rows where the person has a total SUD numb of 0
+  # this is only about 38 people in my exploration, 
+  # but it might mess with the results that we cant identify 
+  # the specific SUD,
+  filter(totalSUDs != 0)
+
+
+# labeling values in data
+nsduh <- nsduh %>%
+  # labeling income values
+  mutate(inc_lvl = case_when(inc_lvl == 1 ~ "Less than $20,000",
+                             inc_lvl == 2 ~ "$20,000 - $49,999",
+                             inc_lvl == 3 ~ "$50,000 - $74,999",
+                             inc_lvl == 4 ~ "$75,000 or More")) %>%
+  # making poverty binary
+  mutate(pov_lvl = ifelse(pov_lvl == 1, 1, 0)) %>%
+  # making sex binary, w female as the category
+  mutate(female = ifelse(female == 2, 1, 0)) %>%
+  # coding insurance coverage binary rather than 1 and 2
+  mutate(any_ins = ifelse(any_ins == 1, 1, 0)) %>%
+  # labeling race/ eth
+  mutate(race_eth = case_when(race_eth == 1 ~ "NH White",
+                              race_eth == 2 ~ "NH Black",
+                              race_eth == 3 ~ "NH Native Am",
+                              race_eth == 4 ~ "NH Native HI or PI",
+                              race_eth == 5 ~ "NH Asian",
+                              race_eth == 6 ~ "NH Multi",
+                              race_eth == 7 ~ "Hispanic")) %>%
+  # labelling metro_lvl
+  mutate(metro_lvl = case_when(metro_lvl == 1 ~ "Large Metro",
+                               metro_lvl == 2 ~ "Small Metro",
+                               metro_lvl == 3 ~ "Non-Metro")) %>%
+  # labeling age 
+  mutate(age_cat = case_when(age_cat == 1 ~ "12-17 Years Old",
+                             age_cat == 2 ~ "18-25 Years Old",
+                             age_cat == 3 ~ "26-34 Years Old",
+                             age_cat == 4 ~ "35-49 Years Old",
+                             age_cat == 5 ~ "50-64 Years Old",
+                             age_cat == 6 ~ "65 or Older"))
+
