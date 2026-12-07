@@ -53,3 +53,13 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+
+# my project folder 
+STAT1560/final_proj/
+
+# my datafile
+NSDUH_2025.Rdata
+
+
+
