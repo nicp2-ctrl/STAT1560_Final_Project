@@ -52,6 +52,92 @@ extract_prob <- function(data,
                          categorical = FALSE,
                          cond_true = TRUE,
                          given_true = TRUE) {
+  
+  # STOPPING CONDITIONS
+  
+  # DATA CHECKS
+  # checking if data is dataframe
+  if (!is.data.frame(data)) {
+    stop("data must be a dataframe")
+  }
+  
+  #checking data has at least 1 row
+  if (nrow(data) < 1) {
+    stop("data must have at least one row")
+  }
+  
+  # COND CHECKS
+  # assigning col to a local obj to check
+  # bc character strings arent being passed, a few extra steps
+  # have to be taken here
+  
+  cond_df <- data %>% pull({{ cond }})
+  # also serves to check if cols are included in data
+  
+  # check that this isnt a character vect
+  if(!(is.numeric(cond_df) || is.logical(cond_df))) {
+    stop("'cond' must be binary (0/1 or TRUE/FALSE)")
+  }
+  
+  # saving unique values to an object to do checks
+  cond_vals <- na.omit(unique(cond_df))
+  
+  # check for all NA cols
+  if (length(cond_vals) <= 0) {
+    stop("'cond' columns must not be empty or all NA")
+  }
+  
+  # check values
+  if (any(!(cond_vals %in% c(0,1)))) {
+    stop("'cond' must be binary (0/1 or TRUE/FALSE)")
+  }
+  
+  # GIVEN CHECKS WHEN GIVEN IS PROVIDED
+  
+  if (!missing(given)) {
+    # check that cols are in data and extract them
+    given_df <- data %>% select({{ given }}) 
+    
+    # if categorical == FALSE
+    if (categorical == FALSE) {
+      # check that cols are binary and non character
+      given_chk <- sapply(given_df, function(cols) {
+        # create vector for all non-NA values 
+        given_vals <- na.omit(unique(cols))
+        # check that it is not an empty or all NA col
+        if (length(given_vals) <= 0) {
+          stop("'given' columns must not be empty or all NA")
+        }
+        # check if cols are numeric
+        (is.numeric(cols) || is.logical(cols)) &&
+          # check all values are 0 or 1
+          all(given_vals %in% c(0,1))
+      })
+      
+      
+      # checks if everything is TRUE after sapply function
+      if (!(all(given_chk))) {
+        stop("while categorical == FALSE, 'given' must be binary (0/1 or TRUE/FALSE)")
+      }
+    }
+  }
+  
+  
+  # OTHER ARGUMENT CHECKS
+  # preventing categorical from being called when there is no
+  # 'given' vars
+  if (missing(given) && categorical == TRUE) {
+    stop("categorical == TRUE needs 'given' columns")
+  }
+  
+  # warning that changing 'given_true' when using a categorical 
+  # variable will not do anything 
+  if (categorical == TRUE && given_true == FALSE) {
+    warning("while categorical == TRUE, given_true will not change output")
+  }
+  
+  # MAIN BODY OF FUNCTION
+  
   # if the "given" variables are not categorical, proceed
   if (categorical == FALSE) {
     # if there are no "given" variables assigned
