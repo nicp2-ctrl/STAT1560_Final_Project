@@ -20,7 +20,7 @@ nsduh <- nsduh %>%
 nsduh <- nsduh %>%
   # selecting vars of interest
   select(UD5ILALANY , UD5ILLANY,  IRPYUD5ALC, UD5OPIANY2, UD5CNSANY , 
-         UD5TRQSDANY, SUTRTOSVPY3, INCOME, POVERTY3, UD5PSYANY ,
+         UD5TRQSDANY, UD5PSYANY, SUTRTOSVPY3, INCOME, POVERTY3, 
          IRSEX, NEWRACE2, COUTYP6 , IRINSUR4 , IRALCAGE , 
          FUALC18 , CATAG6 , IRPYUD5MRJ) %>%
   # not many missing values, and most are coded as such 
