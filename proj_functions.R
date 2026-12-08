@@ -5,7 +5,6 @@
 
 # 1. EXTRACTING PROBABILITIES OF BINARY VARIABLES GIVEN CERTAIN CONDITIONS
 
-## i need to add tests and stopping conditions to this, and i will soon!
 
 #' Extracting Conditional Probabilities of Binary Outcome Variables
 #' 

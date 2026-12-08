@@ -14,7 +14,7 @@ nsduh <- NSDUH_2025
 # filtering data before to make the next steps potentially faster 
 nsduh <- nsduh %>%
   # filtering for only respondents who had a SUD in past year (PY)
-  # 8,931 people, alligns with codebook
+  # 8,931 people, aligns with codebook
   filter(UD5ILALANY == 1)
 
 nsduh <- nsduh %>%
