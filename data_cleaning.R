@@ -3,6 +3,9 @@
 # CLEANING AND PREPPING NSDUH DATA FOR ANALYSIS
 ###############################################################################
 
+## TO ADD: clean age of first alc use, noticed a few 991s
+
+
 # load in data (just change the directory!)
 load("~/Downloads/Brown 26-27/STAT1560/final_proj/NSDUH_2025.Rdata")
 

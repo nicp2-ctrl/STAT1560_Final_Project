@@ -278,3 +278,49 @@ extract_prob <- function(data,
     return(prob_df)
   }
 }
+
+
+# 2. APPLYING HIERARCHAL MULTIPLE REGRESSION
+
+
+#' Applying Hierarchical Multiple Regression and Creating Tables + Figures
+#' 
+#' @description Given 
+#' 
+#' @param data A dataframe containing the variables of interest.
+#' @param outcomes one or multiple columns within data to be used as the independent
+#' variable. If specifying multiple outcome variables, regressions will be run
+#' independently per each independent variable.
+#' @param demos one or multiple columns within data to be used as demographics.
+#' @param deps one or multiple columns within data to be used as dependent variables.
+#' 
+#' @return regression table and a list of figures for each specified independent variable.
+
+mult_regress <- function(data, outcomes, demos, deps){
+  
+  figs <- list()
+  regtable <- data.frame()
+  
+  for(i in length(outcomes)){
+    # Step 1: Baseline model with demographics only
+    step1 <- lmCor(outcomes[i] ~ demos, data = data, std = TRUE)
+    
+    # Step 2: Full model adding the new predictor block
+    step2 <- lmCor(outcomes[i] ~ demos + deps, data = data, std = TRUE)
+    
+    # View results (includes standardized betas, R2, and path diagrams)
+    print(step1)
+    print(step2)
+    
+    # Calculate change in R-squared
+    r2_change <- step2$R2 - step1$R2
+    print(r2_change)
+  }
+ 
+  
+  return(regtable, figs)
+}
+
+
+
+
