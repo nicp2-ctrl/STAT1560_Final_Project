@@ -64,7 +64,7 @@ nsduh <- nsduh %>%
   mutate(nat_hipi_nh = ifelse(race_eth == 4, 1, 0)) %>%
   mutate(asian_nh = ifelse(race_eth == 5, 1, 0)) %>%
   mutate(multi_nh = ifelse(race_eth == 6, 1, 0)) %>%
-  mutate(hisp_nh = ifelse(race_eth == 7, 1, 0)) %>%
+  mutate(hisp_lat = ifelse(race_eth == 7, 1, 0)) %>%
   
   # metro_levels
   mutate(lg_metro = ifelse(metro_lvl == 1, 1, 0)) %>%
