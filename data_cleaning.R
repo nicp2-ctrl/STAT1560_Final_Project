@@ -105,6 +105,8 @@ nsduh <- nsduh %>%
   mutate(female = ifelse(female == 2, 1, 0)) %>%
   # coding insurance coverage binary rather than 1 and 2
   mutate(any_ins = ifelse(any_ins == 1, 1, 0)) %>%
+  # making alc_b4_18 binary
+  mutate(alc_b4_18 = ifelse(alc_b4_18 == 1, 1, 0)) %>%
   # labeling race/ eth
   mutate(race_eth = case_when(race_eth == 1 ~ "NH White",
                               race_eth == 2 ~ "NH Black",
