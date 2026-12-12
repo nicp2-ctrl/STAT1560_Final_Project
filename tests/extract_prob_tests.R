@@ -97,7 +97,8 @@ expect_warning(extract_prob(data = toy_df,
 
 ################################################################################
 
-# 2. IMPORTING AND CLEANING NSDUH DATA
+# 2. IMPORTING AND CLEANING NSDUH DATA 
+# (PARTIAL CLEANING, JUST ENOUGH TO CHECK THE FUNCTION)
 
 # renaming dataset from default
 nsduh <- NSDUH_2025
