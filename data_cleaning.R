@@ -3,7 +3,6 @@
 # CLEANING AND PREPPING NSDUH DATA FOR ANALYSIS
 ###############################################################################
 
-## TO ADD: clean age of first alc use, noticed a few 991s
 
 
 # load in data (just change the directory!)
@@ -92,7 +91,10 @@ nsduh <- nsduh %>%
   # this is only about 38 people in my exploration, 
   # but it might mess with the results that we cant identify 
   # the specific SUD,
-  filter(totalSUDs != 0)
+  filter(totalSUDs != 0) %>%
+  # setting 991 values in first age of drinking to NA
+  mutate(alc_age = na_if(alc_age, 991))
+
 
 
 # labeling values in data
@@ -129,4 +131,43 @@ nsduh <- nsduh %>%
                              age_cat == 4 ~ "35-49 Years Old",
                              age_cat == 5 ~ "50-64 Years Old",
                              age_cat == 6 ~ "65 or Older"))
+
+
+# ADDITIONAL CLEANING FOR DATA GENERATION FUNCTIONS
+# in order for extract prob to work effectively in 
+# in gen_data, it needs a corresponding column for all characteristics
+
+# for ex: even if 'female' is coded as binary, there needs to be a column that
+# signals 'male' because the conditional probability function (extract_prob)
+# needs ALL "given" conditions to be either TRUE or FALSE
+# if the additional columns cause issues, this can be used to save a separate 
+# 'data' version of nsduh, however, we recommend keeping track of this file
+# because gen_data will not work without it! 
+
+
+# reverse coding vars for use in extract_prob
+nsduh <- nsduh %>%
+  # making reverse of poverty
+  mutate(no_pov = ifelse(pov_lvl == 1, 0, 1)) %>%
+  # making male category
+  mutate(male = ifelse(female == 1, 0, 1)) %>%
+  # making reverse of insurance coverage
+  mutate(no_ins = ifelse(any_ins == 1, 0, 1)) %>%
+  # making reverse of alcohol age
+  mutate(alc_aft_18 = ifelse(alc_b4_18 == 1, 0, 1)) %>%
+  # making reverse SUD vars
+  # rev all drug SUDs
+  mutate(no_drugSUD = ifelse(drugSUD == 1, 0, 1)) %>%
+  # rev alc SUD
+  mutate(no_alcSUD = ifelse(alcSUD == 1, 0, 1)) %>%
+  # rev opioid SUD
+  mutate(no_opiSUD = ifelse(opiSUD == 1, 0, 1)) %>%
+  # rev psychological SUD
+  mutate(no_psySUD = ifelse(psySUD == 1, 0, 1)) %>%
+  # rev sedation tranq SUD
+  mutate(no_sed_trq_SUD = ifelse(sed_trq_SUD == 1, 0, 1)) %>%
+  # rev stimulent SUD
+  mutate(no_stimSUD = ifelse(stimSUD == 1, 0, 1)) %>%
+  # rev marijuana SUD
+  mutate(no_marjSUD = ifelse(marjSUD == 1, 0, 1))
 
