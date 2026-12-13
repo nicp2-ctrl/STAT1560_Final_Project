@@ -280,12 +280,19 @@ expect_equal(prob_notrt_alc, extract_prob(data = nsduh,
 
 
 # testing conditional probability methods
-# prob based on two binary condtional vars
+# prob based on two binary conditional vars
 prob_trt_alcW <- nsduh %>%
   group_by(alcSUD, white_nh) %>%
   summarize(prob_treat = mean(any_treat), .groups = "drop")  %>%
   filter(alcSUD == 1, white_nh == 1) %>%
   pull(prob_treat)
+
+# checking 
+expect_equal(prob_trt_alcW, extract_prob(data = nsduh, 
+                                          cond = any_treat, 
+                                          given = c(alcSUD, white_nh),
+                                          given_true = TRUE,
+                                          cond_true = TRUE))
 
 
 # prob if cond == FALSE no given
@@ -293,6 +300,11 @@ prob_notrt <- nsduh %>%
   summarize(prob_treat = 1- (mean(any_treat))) %>%
   pull(prob_treat)
 
+# checking 
+expect_equal(prob_notrt, extract_prob(data = nsduh, 
+                                         cond = any_treat,
+                                         given_true = TRUE,
+                                         cond_true = FALSE))
 
 
 # testing with a categorical conditional var 

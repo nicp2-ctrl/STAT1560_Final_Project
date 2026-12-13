@@ -1059,6 +1059,9 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
         #if they are eligible, add the treatment likelihood odds
         if (eligible == 1) {
           treat_prob <- treat_prob + treat_imp_prob
+          if (treat_prob > 1) {
+            treat_prob <- 1
+          }
         }
         # if obs is not a female in poverty eligible for TANF,
         # do regular calculations

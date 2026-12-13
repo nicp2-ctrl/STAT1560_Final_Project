@@ -258,6 +258,10 @@ n <- 100
 # generating 100 row df
 test_gen <- gen_data(data = nsduh, n = n)
 
+# generating 100 row intervention df
+test_gen_int <- gen_data(data = nsduh, n = n,
+                         intervention = TRUE)
+
 ################################################################################
 
 # 4. TESTS ON OUTPUT OF NSDUH DATA
@@ -301,6 +305,60 @@ any(duplicated(test_gen))
 # if more than 5 TRUEs appear, might be worth inspecting 
 # the dataset more thoroughly
 # duplicated(test_gen)
+
+
+# CHECK INTERVENTION DF
+# BOTH THE FOLLOWING SHOULD BE TRUE
+
+# checking number of rows is same as the imputed n
+# should return TRUE
+nrow(test_gen_int) == n
+
+# checking all columns prompted are within output df
+# should be TRUE
+all(c("race_eth", "age_cat", "female", "metro_lvl",
+      "inc_lvl", "pov_lvl", "any_ins", "alc_b4_18",
+      "alc_age", "alcSUD", "drugSUD", "marjSUD", 
+      "opiSUD", "psySUD", "sed_trq_SUD", "stimSUD",
+      "totalSUDs", "any_treat") 
+    %in% names(test_gen_int))
+
+
+# ALL OF THE FOLLOWING SHOULD RETURN FALSE VALUES
+
+# checking if ANY NA values got saved to the dataframe
+# SHOULD BE FALSE
+any(is.na(test_gen_int))
+
+# checking if ANY columns are ALL zeros, while this is possible,
+# it is unlikely with 100 rows
+# SHOULD RETURN FALSE
+any(sapply(test_gen_int, function(col) all(col == 0))) 
+
+# checking if ANY rows are exact DUPLICATES
+# not impossible, but not likely with 100 rows
+# should return FALSE
+any(duplicated(test_gen_int))
+
+# if the above test returns TRUE, uncomment the following
+# it will return a TRUE FALSE list so you can identify any rows
+# if more than 5 TRUEs appear, might be worth inspecting 
+# the dataset more thoroughly
+# duplicated(test_gen_int)
+
+
+# CHECKING INTERVENTION APPEARS TO BE WORKING
+# looks at prob of woman in poverty getting treatment
+# intervention df should have higher probability!
+# should be TRUE, not impossible to be false in an edge case
+extract_prob(data = test_gen,
+             cond = any_treat,
+             given = c(female, 
+                       pov_lvl)) < extract_prob(data = test_gen_int,
+                                                        cond = any_treat,
+                                                        given = c(female, 
+                                                                  pov_lvl))
+
 
 
 
