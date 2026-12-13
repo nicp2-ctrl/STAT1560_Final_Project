@@ -337,6 +337,35 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
   
   # ADD TEST FUNCTIONS
   
+  # check that data is a dataframe
+  if (!is.data.frame(data)) {
+    stop("data must be a dataframe")
+  }
+  
+  #checking input has at least 1 row
+  if (nrow(data) < 1) {
+    stop("data must have at least one row")
+  }
+  
+  # checking correct columns are in data
+  if (!all(c("race_eth", "age_cat", "female", "metro_lvl",
+             "inc_lvl", "pov_lvl", "any_ins", "alc_b4_18",
+             "alc_age", "alcSUD", "drugSUD", "marjSUD", 
+             "opiSUD", "psySUD", "sed_trq_SUD", "stimSUD",
+             "totalSUDs", "any_treat", "no_pov", "male", 
+             "no_ins", "alc_aft_18", "no_drugSUD", "no_alcSUD",
+             "no_opiSUD", "no_psySUD", "no_sed_trq_SUD", 
+             "no_stimSUD", "no_marjSUD") 
+           %in% names(data))) {
+    stop("data must contain cols all cols created in data_cleaning.R")
+  }
+  
+  # check that n is a single, positive whole number
+  if (!is.numeric(n) || (n %% 1 != 0) || length(n) > 1 
+      || n <= 0) {
+    stop("n must be a positive integer")
+  }
+  
   # name data nsduh to work inside exsisting extract_prob code
   nsduh <- data
   
