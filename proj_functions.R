@@ -1036,8 +1036,7 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
                                      cond = any_treat,
                                      given = c(female, pov_lvl, 
                                                .data[[race]],
-                                               .data[[age]],
-                                               .data[[gender]]))
+                                               .data[[age]]))
           # slightly conditional prob still bc we know these 
           # characteristics about obs
           if (length(treat_prob) == 0 || is.na(treat_prob)) {
