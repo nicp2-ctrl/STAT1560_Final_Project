@@ -1034,11 +1034,12 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
         if (length(treat_prob) == 0 || is.na(treat_prob)) {
           treat_prob <- extract_prob(data = nsduh, check = FALSE,
                                      cond = any_treat,
-                                     given = c(.data[[race]],
+                                     given = c(female, pov_lvl, 
+                                               .data[[race]],
                                                .data[[age]],
                                                .data[[gender]]))
           # slightly conditional prob still bc we know these 
-          # charcteristics about obs
+          # characteristics about obs
           if (length(treat_prob) == 0 || is.na(treat_prob)) {
             treat_prob <- extract_prob(data = nsduh,
                                        check = FALSE,
@@ -1048,8 +1049,18 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
         }
         # adding the increased odds of treatment initiation 
         # after all checks are done 
-        treat_prob <- treat_prob + treat_imp_prob
-        # if obs is not a female in poverty
+        # Consider overall odds of having a child under 18 in house 
+        # given that is necessity to be eligible for TANF
+        # 26% of women w/ SUDs have children under 18 in house in dataset
+        odds_child <- 0.26
+        # weighted coin flip to see if they are eligible
+        eligible <- rbinom(1,1, odds_child)
+        
+        #if they are eligible, add the treatment likelihood odds
+        if (eligible == 1) {
+          treat_prob <- treat_prob + treat_imp_prob
+        }
+        # if obs is not a female in poverty eligible for TANF,
         # do regular calculations
       } else {
         treat_prob <- extract_prob(data = nsduh, check = FALSE,

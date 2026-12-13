@@ -22,7 +22,7 @@ set.seed(1560)
 # 3. Generating sample df with the function
 # 4. Testing that the output is not strange in any way
 
-# *tests should run without stopping or producing any output!*
+# *tests should run without stopping! step 4 tests are more involved!
 # * DATA GENERATION WILL TAKE A LITTLE TIME, IT MIGHT BE SLOW
 
 ################################################################################
@@ -260,6 +260,10 @@ test_gen <- gen_data(data = nsduh, n = n)
 
 ################################################################################
 
+# 4. TESTS ON OUTPUT OF NSDUH DATA
+head(test_gen)
+
+
 # BOTH THE FOLLOWING SHOULD BE TRUE
 
 # checking number of rows is same as the imputed n
@@ -291,6 +295,12 @@ any(sapply(test_gen, function(col) all(col == 0)))
 # not impossible, but not likely with 100 rows
 # should return FALSE
 any(duplicated(test_gen))
+
+# if the above test returns TRUE, uncomment the following
+# it will return a TRUE FALSE list so you can identify any rows
+# if more than 5 TRUEs appear, might be worth inspecting 
+# the dataset more thoroughly
+# duplicated(test_gen)
 
 
 
