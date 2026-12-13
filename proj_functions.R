@@ -361,7 +361,7 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
   }
   
   # check that n is a single, positive whole number
-  if (!is.numeric(n) || (n %% 1 != 0) || length(n) > 1 
+  if (!is.numeric(n) || length(n) > 1 || (n %% 1 != 0)  
       || n <= 0) {
     stop("n must be a positive integer")
   }
@@ -706,6 +706,9 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
     
     # determine if this age was before or after 18
     alc_b4_18 <- ifelse(first_alc_age < 18, 1, 0)
+    
+    # save this in df
+    gen_data$alc_b4_18[i] <- alc_b4_18
     
     # change names to col names
     alc_18 <- ifelse(alc_b4_18 == 1, "alc_b4_18", "alc_aft_18")
