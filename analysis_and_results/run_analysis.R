@@ -39,10 +39,10 @@ set.seed(1560)
 nsduh <- NSDUH_2025
 
 # filtering data before to make the next steps potentially faster 
-nsduh <- nsduh %>%
+
   # filtering for only respondents who had a SUD in past year (PY)
   # 8,931 people, aligns with codebook
-  filter(UD5ILALANY == 1)
+nsduh <- nsduh %>% filter(UD5ILALANY == 1)
 
 nsduh <- nsduh %>%
   # selecting vars of interest
@@ -300,24 +300,15 @@ interv_df <- gen_data(n = n,
 
 #################################################################################
   
-# 4. PERFORM REGRESSION ANALYSIS ON GENERATED DATAFRAMES
+# 4. PERFORM REGRESSION ANALYSIS ON GENERATED DATAFRAMES AND GENERATE FIGURES
   
 # 4A. REGRESSION ANALYSIS OF NO INTERVENTION DATAFRAME
   mult_regress(data = no_interv_df)
   
   
-  
 # 4B. REGRESSION ANALYSIS OF INTERVENTION DATAFRAME
   mult_regress(data = interv_df)
 
-
-
-
-
-
-################################################################################
-
-# 5. CREATING VISUALIZATIONS OF RESULTS
 
 
 

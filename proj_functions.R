@@ -1121,40 +1121,76 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
 
 #' Applying Hierarchical Multiple Regression and Creating Tables + Figures
 #' 
-#' @description Given 
+#' @description Given data, independent variables, dependent variables, and demographics,
+#' calculate multiple regressions and output figures.
 #' 
 #' @param data A dataframe containing the variables of interest.
-#' @param outcomes one or multiple columns within data to be used as the independent
+#' @param outcomes one or multiple numeric columns within data to be used as the independent
 #' variable. If specifying multiple outcome variables, regressions will be run
 #' independently per each independent variable.
-#' @param demos one or multiple columns within data to be used as demographics.
-#' @param deps one or multiple columns within data to be used as dependent variables.
+#' @param demos one or multiple numeric columns within data to be used as demographics.
+#' @param deps one or multiple numeric columns within data to be used as dependent variables.
 #' 
 #' @return regression table and a list of figures for each specified independent variable.
 
-mult_regress <- function(data, outcomes, demos, deps){
+mult_regress <- function(data, outcomes, demos, deps) {
   
+  #establish holding variables
   figs <- list()
   regtable <- data.frame()
+  df <- data
   
-  for(i in length(outcomes)){
-    # Step 1: Baseline model with demographics only
-    step1 <- lmCor(outcomes[i] ~ demos, data = data, std = TRUE)
-    
-    # Step 2: Full model adding the new predictor block
-    step2 <- lmCor(outcomes[i] ~ demos + deps, data = data, std = TRUE)
-    
-    # View results (includes standardized betas, R2, and path diagrams)
-    print(step1)
-    print(step2)
-    
-    # Calculate change in R-squared
-    r2_change <- step2$R2 - step1$R2
-    print(r2_change)
+  #collapse demographics into a single "demo1 + demo2 + demo 3 + ..." string
+  demo_str <- paste(demos, collapse = " + ")
+  
+  #iterate through each independent and dependent variable to analyze each
+  for (outcome in outcomes) {
+    for (dep in deps) {
+      
+      #set up formulas to pass to models
+      f1 <- as.formula(paste(outcome, "~", demo_str))
+      f2 <- as.formula(paste(outcome, "~", demo_str, "+", dep))
+      
+      # Step 1: Baseline model with demographics only
+      step1 <- do.call("lmCor", list(y = f1, data = quote(df), std = TRUE))
+      
+      # Step 2: Full model adding the new predictor
+      step2 <- do.call("lmCor", list(y = f2, data = quote(df), std = TRUE))
+      
+      #extract stats for the added predictor
+      r2_change <- step2$R2 - step1$R2
+      beta   <- step2$coefficients[dep, outcome]
+      se     <- step2$se[dep, outcome]
+      t_val  <- step2$t[dep, outcome]
+      p_val  <- step2$Probability[dep, outcome]
+      
+      #combine into one row
+      row_res <- data.frame(
+        Outcome = outcome,
+        Predictor = dep,
+        Beta = round(beta, 3),
+        SE = round(se, 3),
+        t_value = round(t_val, 3),
+        p_value = round(p_val, 4),
+        Step1_R2 = round(step1$R2[outcome], 3),
+        Step2_R2 = round(step2$R2[outcome], 3),
+        R2_Change = round(r2_change[outcome], 3),
+        stringsAsFactors = FALSE
+      )
+      
+      regtable <- rbind(regtable, row_res)
+      
+      
+      figs[[length(figs) + 1]] <- ggplot(df, aes(x = .data[[dep]], y = .data[[outcome]])) +
+        geom_smooth(method = "lm", formula = y ~ x, color = "#1f77b4", se = TRUE) +
+        labs(title = paste0(outcome, " ~ ", dep, " (controlling for covariates)"),
+          subtitle = paste0("Std. Beta = ", round(beta, 3), ", p = ", signif(p_val, 3),
+            ", Delta R2 = ", round(r2_change[outcome], 3)), x = paste0(dep),
+          y = paste0(outcome)) + theme_minimal()
+    }
   }
- 
   
-  return(regtable, figs)
+  return(list(regtable = regtable, figs = figs))
 }
 
 

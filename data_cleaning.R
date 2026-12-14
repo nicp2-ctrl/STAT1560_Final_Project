@@ -49,6 +49,48 @@ nsduh <- nsduh %>%
          "alc_b4_18" = FUALC18,
          "age_cat" = CATAG6)
 
+# labeling values in data
+nsduh <- nsduh %>%
+  # labeling income values
+  mutate(inc_lvl = case_when(inc_lvl == 1 ~ "Less than $20,000",
+                             inc_lvl == 2 ~ "$20,000 - $49,999",
+                             inc_lvl == 3 ~ "$50,000 - $74,999",
+                             inc_lvl == 4 ~ "$75,000 or More")) %>%
+  # making poverty binary
+  mutate(pov_lvl = ifelse(pov_lvl == 1, 1, 0)) %>%
+  # making sex binary, w female as the category
+  mutate(female = ifelse(female == 2, 1, 0)) %>%
+  # coding insurance coverage binary rather than 1 and 2
+  mutate(any_ins = ifelse(any_ins == 1, 1, 0)) %>%
+  # making alc_b4_18 binary
+  mutate(alc_b4_18 = ifelse(alc_b4_18 == 1, 1, 0)) %>%
+  # labeling race/ eth
+  mutate(race_eth = case_when(race_eth == 1 ~ "NH White",
+                              race_eth == 2 ~ "NH Black",
+                              race_eth == 3 ~ "NH Native Am",
+                              race_eth == 4 ~ "NH Native HI or PI",
+                              race_eth == 5 ~ "NH Asian",
+                              race_eth == 6 ~ "NH Multi",
+                              race_eth == 7 ~ "Hispanic")) %>%
+  # labelling metro_lvl
+  mutate(metro_lvl = case_when(metro_lvl == 1 ~ "Large Metro",
+                               metro_lvl == 2 ~ "Small Metro",
+                               metro_lvl == 3 ~ "Non-Metro")) %>%
+  # labeling age 
+  mutate(age_cat = case_when(age_cat == 1 ~ "12-17 Years Old",
+                             age_cat == 2 ~ "18-25 Years Old",
+                             age_cat == 3 ~ "26-34 Years Old",
+                             age_cat == 4 ~ "35-49 Years Old",
+                             age_cat == 5 ~ "50-64 Years Old",
+                             age_cat == 6 ~ "65 or Older"))
+
+# setting 991 values in first age of drinking to NA
+nsduh_for_mr <- nsduh %>% mutate(alc_age = na_if(alc_age, 991))
+
+
+# STOP HERE FOR REGRESSION
+# ADDITIONAL CLEANING FOR DATA GENERATION FUNCTIONS ONLY
+
 # making new vars within dataset
 nsduh <- nsduh %>%
   # making binary vars of categorical vars
@@ -96,44 +138,6 @@ nsduh <- nsduh %>%
   mutate(alc_age = na_if(alc_age, 991))
 
 
-
-# labeling values in data
-nsduh <- nsduh %>%
-  # labeling income values
-  mutate(inc_lvl = case_when(inc_lvl == 1 ~ "Less than $20,000",
-                             inc_lvl == 2 ~ "$20,000 - $49,999",
-                             inc_lvl == 3 ~ "$50,000 - $74,999",
-                             inc_lvl == 4 ~ "$75,000 or More")) %>%
-  # making poverty binary
-  mutate(pov_lvl = ifelse(pov_lvl == 1, 1, 0)) %>%
-  # making sex binary, w female as the category
-  mutate(female = ifelse(female == 2, 1, 0)) %>%
-  # coding insurance coverage binary rather than 1 and 2
-  mutate(any_ins = ifelse(any_ins == 1, 1, 0)) %>%
-  # making alc_b4_18 binary
-  mutate(alc_b4_18 = ifelse(alc_b4_18 == 1, 1, 0)) %>%
-  # labeling race/ eth
-  mutate(race_eth = case_when(race_eth == 1 ~ "NH White",
-                              race_eth == 2 ~ "NH Black",
-                              race_eth == 3 ~ "NH Native Am",
-                              race_eth == 4 ~ "NH Native HI or PI",
-                              race_eth == 5 ~ "NH Asian",
-                              race_eth == 6 ~ "NH Multi",
-                              race_eth == 7 ~ "Hispanic")) %>%
-  # labelling metro_lvl
-  mutate(metro_lvl = case_when(metro_lvl == 1 ~ "Large Metro",
-                               metro_lvl == 2 ~ "Small Metro",
-                               metro_lvl == 3 ~ "Non-Metro")) %>%
-  # labeling age 
-  mutate(age_cat = case_when(age_cat == 1 ~ "12-17 Years Old",
-                             age_cat == 2 ~ "18-25 Years Old",
-                             age_cat == 3 ~ "26-34 Years Old",
-                             age_cat == 4 ~ "35-49 Years Old",
-                             age_cat == 5 ~ "50-64 Years Old",
-                             age_cat == 6 ~ "65 or Older"))
-
-
-# ADDITIONAL CLEANING FOR DATA GENERATION FUNCTIONS
 # in order for extract prob to work effectively in 
 # in gen_data, it needs a corresponding column for all characteristics
 
