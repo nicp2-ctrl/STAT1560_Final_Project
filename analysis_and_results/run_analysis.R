@@ -335,10 +335,20 @@ interv_df <- gen_data(n = n,
 
 ################################################################################
 
+# 6. SUMMARIZING AND ANALYZING DIFFERENCES BETWEEN CONTROL AND TREATMENT GROUPS
   
+  # ggplot and gt table are saved within this function they are titled
+  # "treat_cntrl_grph.png" (graph)
+  # and "treat_cntrl_tbl.png" (summary table with p-values)
   
-# comparing outputs 
-
+  # using sum_prob_res() to do this
+  # extracting resulting graph
+  sum_prob_res(control = no_interv_df,
+               treatment = interv_df)$graph
+  
+  # extracting resulting table
+  sum_prob_res(control = no_interv_df,
+               treatment = interv_df)$tab
   
   
 

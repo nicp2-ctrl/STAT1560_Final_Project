@@ -3,7 +3,94 @@
 # CREATING NECESSARY FUNCTIONS FOR PROJECT
 ################################################################################
 
-# 1. EXTRACTING PROBABILITIES OF BINARY VARIABLES GIVEN CERTAIN CONDITIONS
+#####################
+# RQ 1 FUNCTIONS- JAC
+######################
+
+# 1. APPLYING HIERARCHAL MULTIPLE REGRESSION
+
+
+#' Applying Hierarchical Multiple Regression and Creating Tables + Figures
+#' 
+#' @description Given data, independent variables, dependent variables, and demographics,
+#' calculate multiple regressions and output figures.
+#' 
+#' @param data A dataframe containing the variables of interest.
+#' @param outcomes one or multiple numeric columns within data to be used as the independent
+#' variable. If specifying multiple outcome variables, regressions will be run
+#' independently per each independent variable.
+#' @param demos one or multiple numeric columns within data to be used as demographics.
+#' @param deps one or multiple numeric columns within data to be used as dependent variables.
+#' 
+#' @return regression table and a list of figures for each specified independent variable.
+
+mult_regress <- function(data, outcomes, demos, deps) {
+  
+  #establish holding variables
+  figs <- list()
+  regtable <- data.frame()
+  df <- data
+  
+  #collapse demographics into a single "demo1 + demo2 + demo 3 + ..." string
+  demo_str <- paste(demos, collapse = " + ")
+  
+  #iterate through each independent and dependent variable to analyze each
+  for (outcome in outcomes) {
+    for (dep in deps) {
+      
+      #set up formulas to pass to models
+      f1 <- as.formula(paste(outcome, "~", demo_str))
+      f2 <- as.formula(paste(outcome, "~", demo_str, "+", dep))
+      
+      # Step 1: Baseline model with demographics only
+      step1 <- do.call("lmCor", list(y = f1, data = quote(df), std = TRUE))
+      
+      # Step 2: Full model adding the new predictor
+      step2 <- do.call("lmCor", list(y = f2, data = quote(df), std = TRUE))
+      
+      #extract stats for the added predictor
+      r2_change <- step2$R2 - step1$R2
+      beta   <- step2$coefficients[dep, outcome]
+      se     <- step2$se[dep, outcome]
+      t_val  <- step2$t[dep, outcome]
+      p_val  <- step2$Probability[dep, outcome]
+      
+      #combine into one row
+      row_res <- data.frame(
+        Outcome = outcome,
+        Predictor = dep,
+        Beta = round(beta, 3),
+        SE = round(se, 3),
+        t_value = round(t_val, 3),
+        p_value = round(p_val, 4),
+        Step1_R2 = round(step1$R2[outcome], 3),
+        Step2_R2 = round(step2$R2[outcome], 3),
+        R2_Change = round(r2_change[outcome], 3),
+        stringsAsFactors = FALSE
+      )
+      
+      regtable <- rbind(regtable, row_res)
+      
+      
+      figs[[length(figs) + 1]] <- ggplot(df, aes(x = .data[[dep]], y = .data[[outcome]])) +
+        geom_smooth(method = "lm", formula = y ~ x, color = "#1f77b4", se = TRUE) +
+        labs(title = paste0(outcome, " ~ ", dep, " (controlling for covariates)"),
+             subtitle = paste0("Std. Beta = ", round(beta, 3), ", p = ", signif(p_val, 3),
+                               ", Delta R2 = ", round(r2_change[outcome], 3)), x = paste0(dep),
+             y = paste0(outcome)) + theme_minimal()
+    }
+  }
+  
+  return(list(regtable = regtable, figs = figs))
+}
+
+#################################################################################################
+
+#########################
+# RQ 2 FUNCTIONS- NICOLE
+#########################
+
+# 2. EXTRACTING PROBABILITIES OF BINARY VARIABLES GIVEN CERTAIN CONDITIONS
 
 
 #' Extracting Conditional Probabilities of Binary Outcome Variables
@@ -298,8 +385,9 @@ extract_prob <- function(data,
   }
 }
 
+################################################################################
 
-# 2. DATASET GENERATION
+# 3. DATASET GENERATION
 
 # I DO NOT RECOMMEND DOING MORE THAN 1000 ROWS, it is slow!
 # try to do as few rows at a time as possible when possible, 
@@ -1113,86 +1201,214 @@ gen_data <- function(n = 100, data, intervention = FALSE) {
 }
 
 
+################################################################################
 
+# 4. SUMMARIZING RESULTS FROM CONTROL AND TREATMENT GROUP FROM GEN_DATA
 
-
-# 3. APPLYING HIERARCHAL MULTIPLE REGRESSION
-
-
-#' Applying Hierarchical Multiple Regression and Creating Tables + Figures
+#' Summarize Results of Control and Intervention Data Generation
 #' 
-#' @description Given data, independent variables, dependent variables, and demographics,
-#' calculate multiple regressions and output figures.
+#' @description Takes in a `control` and a `treatment` dataframe 
+#' generated using `gen_data` (presumably control is where 
+#' `gen_data(intervention == FALSE)` and treatment is where 
+#' `gen_data(intervention == TRUE`), and creates a visualization of the
+#' percentage of people in dataset overall as well as affected groups who
+#' initiated treatment. Groups are 'Overall', 'Women', 'People Living in 
+#' Poverty' and 'Women Living in Poverty' It also creates a summary 
+#' table of these differences that performs a prop.test to determine 
+#' if there was a statically significant difference between the control 
+#' and treatment groups. Saves both of these objects within function.
 #' 
-#' @param data A dataframe containing the variables of interest.
-#' @param outcomes one or multiple numeric columns within data to be used as the independent
-#' variable. If specifying multiple outcome variables, regressions will be run
-#' independently per each independent variable.
-#' @param demos one or multiple numeric columns within data to be used as demographics.
-#' @param deps one or multiple numeric columns within data to be used as dependent variables.
+#' @param control The control dataframe, presumably the output of
+#' `gen_data(intervention == FALSE)`. Requires columns 'any treat', 'female',
+#' and 'pov_level' as these are the groups directly affected by the 
+#' intervention.
+#' @param treatment The treatment dataframe, presumably the output of
+#' `gen_data(intervention == TRUE)`. Requires columns 'any treat', 'female',
+#' and 'pov_level' as these are the groups directly affected by the 
+#' intervention.
 #' 
-#' @return regression table and a list of figures for each specified independent variable.
-
-mult_regress <- function(data, outcomes, demos, deps) {
+#' @return A list containing `graph` - a bar graph of the percentage 
+#' of people in each designated group that got treatment and `tab` - 
+#' a summary table containing the number and percentage of each group
+#' that initiated treatment as well as the p-value of the prop.test 
+#' performed on the two groups.
+sum_prob_res <- function(control, treatment) {
   
-  #establish holding variables
-  figs <- list()
-  regtable <- data.frame()
-  df <- data
-  
-  #collapse demographics into a single "demo1 + demo2 + demo 3 + ..." string
-  demo_str <- paste(demos, collapse = " + ")
-  
-  #iterate through each independent and dependent variable to analyze each
-  for (outcome in outcomes) {
-    for (dep in deps) {
-      
-      #set up formulas to pass to models
-      f1 <- as.formula(paste(outcome, "~", demo_str))
-      f2 <- as.formula(paste(outcome, "~", demo_str, "+", dep))
-      
-      # Step 1: Baseline model with demographics only
-      step1 <- do.call("lmCor", list(y = f1, data = quote(df), std = TRUE))
-      
-      # Step 2: Full model adding the new predictor
-      step2 <- do.call("lmCor", list(y = f2, data = quote(df), std = TRUE))
-      
-      #extract stats for the added predictor
-      r2_change <- step2$R2 - step1$R2
-      beta   <- step2$coefficients[dep, outcome]
-      se     <- step2$se[dep, outcome]
-      t_val  <- step2$t[dep, outcome]
-      p_val  <- step2$Probability[dep, outcome]
-      
-      #combine into one row
-      row_res <- data.frame(
-        Outcome = outcome,
-        Predictor = dep,
-        Beta = round(beta, 3),
-        SE = round(se, 3),
-        t_value = round(t_val, 3),
-        p_value = round(p_val, 4),
-        Step1_R2 = round(step1$R2[outcome], 3),
-        Step2_R2 = round(step2$R2[outcome], 3),
-        R2_Change = round(r2_change[outcome], 3),
-        stringsAsFactors = FALSE
-      )
-      
-      regtable <- rbind(regtable, row_res)
-      
-      
-      figs[[length(figs) + 1]] <- ggplot(df, aes(x = .data[[dep]], y = .data[[outcome]])) +
-        geom_smooth(method = "lm", formula = y ~ x, color = "#1f77b4", se = TRUE) +
-        labs(title = paste0(outcome, " ~ ", dep, " (controlling for covariates)"),
-          subtitle = paste0("Std. Beta = ", round(beta, 3), ", p = ", signif(p_val, 3),
-            ", Delta R2 = ", round(r2_change[outcome], 3)), x = paste0(dep),
-          y = paste0(outcome)) + theme_minimal()
-    }
+  # add tests 
+  # CHECKS AND TESTS ON DF
+  # check its a df
+  # check that data is a dataframe
+  if (!is.data.frame(control) || !is.data.frame(treatment)) {
+    stop("'control' and 'treatment' must be a dataframes")
   }
   
-  return(list(regtable = regtable, figs = figs))
+  #checking input has at least 1 row
+  if (nrow(control) < 1 || nrow(treatment) < 1) {
+    stop("'control' and 'treatment' must have at least one row")
+  }
+  
+  # checking correct columns are in data
+  if (!all(c("female", "pov_lvl", "any_treat") 
+           %in% names(control)) ||
+      !all(c("female", "pov_lvl", "any_treat") 
+           %in% names(treatment))) {
+    stop("'control' and 'treatment' must contain cols 'female', 'pov_lvl', 'any_treat'")
+  }
+  
+  
+  
+  # CREATING BAR GRAPH
+  # extracting probs from result dfs and 
+  # converting to percentages by multiplying by 100
+  # control df
+  overall_cont <- (extract_prob(data = control,
+                                cond = any_treat)) *100
+  
+  gend_cont <- (extract_prob(data = control,
+                             cond = any_treat,
+                             given = female))*100
+  
+  pov_cont <-  (extract_prob(data = control,
+                             cond = any_treat,
+                             given = pov_lvl))*100
+  
+  gend_pov_cont <- (extract_prob(data = control,
+                                 cond = any_treat,
+                                 given = c(pov_lvl, female)))*100
+  
+  # intervention df
+  overall_int <- (extract_prob(data = treatment,
+                               cond = any_treat))*100
+  
+  gend_int <- (extract_prob(data = treatment,
+                            cond = any_treat,
+                            given = female))*100
+  
+  pov_int <-  (extract_prob(data = treatment,
+                            cond = any_treat,
+                            given = pov_lvl))*100
+  
+  gend_pov_int <- (extract_prob(data = treatment,
+                                cond = any_treat,
+                                given = c(pov_lvl, female)))*100
+  
+  # storing values in df 
+  # using long format so data works in ggplot 
+  res_df <- data.frame(cont_treat = c(rep("Control", 4),
+                                      rep("Intervention", 4)),
+                       group = c("Overall", "Women",
+                                 "People Living in Poverty", 
+                                 "Women Living in Poverty"),
+                       perc = c(overall_cont, gend_cont, 
+                                pov_cont, gend_pov_cont,
+                                overall_int, gend_int, 
+                                pov_int, gend_pov_int))
+  
+  # reorganizing groups for better visual story
+  # so they go in right order in graph
+  res_df <- res_df %>%
+    mutate(group = fct_relevel(group,
+                               "Overall", 
+                               "Women",
+                               "People Living in Poverty", 
+                               "Women Living in Poverty"))
+  
+  # check output
+  res_df
+  
+  # creating visuals
+  
+  # trying a ggplot bar graph for totals
+  #saving pretty colors
+  mycolors <- c("#0074D9", "#B10DC9")
+  
+  # setting up bar graph
+  # and saving as object
+  perc_treat_graph <- ggplot(res_df) +
+    # setting up geom_col so i can use my own values 
+    geom_col(aes(x = group, y = perc, fill = cont_treat), 
+             position = "dodge", color = "black") +
+    # labelling y axis
+    scale_y_continuous(name = "Percentage of Group that Initiated Treatment") +
+    # labeling axes
+    labs(title = "Percentage of Overall Sample and Each Affected Group that Initiated Treatment",
+         subtitle = "Control vs. Intervention",
+         x = "Group") +
+    # Labeling legend and changing fill colors
+    scale_fill_manual(name = "Control or Intervention", 
+                      values = mycolors) +
+    # setting theme
+    theme_bw()
+  
+  #PROP TESTS FORMATTED PRETTILY
+  # combining dfs
+  # creating labels to distinguish
+  no_int_sm <- control %>%
+    mutate(cont_treat = "Control") %>%
+    select(any_treat, female, pov_lvl, cont_treat)
+  
+  int_sm <- treatment %>%
+    mutate(cont_treat = "Intervention") %>%
+    select(any_treat, female, pov_lvl, cont_treat)
+  
+  # combine
+  comb_sm <- rbind(no_int_sm, int_sm)
+  
+  # subset data and perform prop tests
+  # OVERALL
+  over_prop <- comb_sm %>%
+    tbl_summary(by = cont_treat,
+                include = any_treat,
+                label = any_treat ~ "Initiated Treatment") %>%
+    add_p(test = all_dichotomous() ~ "prop.test") %>%
+    bold_p()
+  
+  # WOMEN
+  fem_prop <- comb_sm %>%
+    filter(female == 1) %>%
+    tbl_summary(by = cont_treat,
+                include = any_treat,
+                label = any_treat ~ "Initiated Treatment") %>%
+    add_p(test = all_dichotomous() ~ "prop.test") %>%
+    bold_p()
+  
+  # PEOPLE LIVING IN POVERTY
+  pov_prop <- comb_sm %>%
+    filter(pov_lvl == 1) %>%
+    tbl_summary(by = cont_treat,
+                include = any_treat,
+                label = any_treat ~ "Initiated Treatment") %>%
+    add_p(test = all_dichotomous() ~ "prop.test") %>%
+    bold_p()
+  
+  # WOMEN LIVING IN POVERTY
+  fempov_prop <- comb_sm %>%
+    filter(female == 1 & pov_lvl == 1) %>%
+    tbl_summary(by = cont_treat,
+                include = any_treat,
+                label = any_treat ~ "Initiated Treatment") %>%
+    add_p(test = all_dichotomous() ~ "prop.test")%>%
+    bold_p()
+  
+  # COMBINING TABLE
+  comb_prob_tbl <- tbl_stack(
+    tbls = list(over_prop, fem_prop, pov_prop, fempov_prop),
+    group_header = c("Overall", "Women", "People Living in Poverty", 
+                     "Women Living in Poverty")) %>%
+    as_gt()
+  
+  # saving all objects
+  # bar graph
+  ggsave("treat_cntrl_grph.png", plot = perc_treat_graph, 
+         width = 9, height = 5, units = "in")
+  
+  # summary table
+  gtsave(comb_prob_tbl, filename = "treat_cntrl_tbl.png")
+  
+  # returning a list of objects
+  return(list(graph = perc_treat_graph,
+              tab = comb_prob_tbl))
 }
-
 
 
 
