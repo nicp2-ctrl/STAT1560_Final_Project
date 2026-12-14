@@ -22,7 +22,28 @@ hierarchical multiple regression.
 
 Functions:
 
-1. EXTRACTING PROBABILITIES OF BINARY VARIABLES GIVEN CERTAIN CONDITIONS
+
+1. APPLYING HIERARCHICAL MULTIPLE REGRESSION
+Applying Hierarchical Multiple Regression and Creating Tables + Figures
+
+Given data, independent variables, dependent variables, and demographics,
+calculate multiple regressions and output figures.
+
+@param data A dataframe containing the variables of interest.
+
+@param outcomes one or multiple numeric columns within data to be used as the independent
+variable. If specifying multiple outcome variables, regressions will be run
+independently per each independent variable.
+
+@param demos one or multiple numeric columns within data to be used as demographics.
+
+@param deps one or multiple numeric columns within data to be used as dependent variables.
+
+return regression table and a list of figures for each specified independent variable.
+
+
+
+2. EXTRACTING PROBABILITIES OF BINARY VARIABLES GIVEN CERTAIN CONDITIONS
 
 Extracting Conditional Probabilities of Binary Outcome Variables
 This function extracts the probability that an event 
@@ -74,7 +95,7 @@ or a dataframe of probabilities (if `categorical == TRUE`).
 
 
 
-2. DATASET GENERATION
+3. DATASET GENERATION
 
 I DO NOT RECOMMEND DOING MORE THAN 1000 ROWS, it is slow!
 try to do as few rows at a time as possible when possible, 1000 rows take about 
@@ -112,23 +133,6 @@ for SUDs.
 
 
 
-3. APPLYING HIERARCHAL MULTIPLE REGRESSION
-Applying Hierarchical Multiple Regression and Creating Tables + Figures
-
-Given data, independent variables, dependent variables, and demographics,
-calculate multiple regressions and output figures.
-
-@param data A dataframe containing the variables of interest.
-
-@param outcomes one or multiple numeric columns within data to be used as the independent
-variable. If specifying multiple outcome variables, regressions will be run
-independently per each independent variable.
-
-@param demos one or multiple numeric columns within data to be used as demographics.
-
-@param deps one or multiple numeric columns within data to be used as dependent variables.
-
-return regression table and a list of figures for each specified independent variable.
 
 
 Pacakages Required:
