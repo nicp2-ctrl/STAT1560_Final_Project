@@ -3,6 +3,19 @@
 # RUNNING PROJECT ANALYSIS
 ################################################################################
 
+# LOADING IN NECESSARY PACKAGES
+library(ggplot2)
+library(gt)
+library(gtsummary)
+library(gtable)
+library(tidyverse)
+library(dplyr)
+library(broom)
+library(broom.helpers)
+library(testthat)
+library(psych)
+library(magrittr)
+
 # SOURCING FUNCTIONS FROM FUNCTIONS REPO
 source("https://raw.githubusercontent.com/nicp2-ctrl/STAT1560_Final_Project/refs/heads/main/proj_functions.R")
 
@@ -20,7 +33,7 @@ set.seed(1560)
 # Steps are broken down by research question (RQ)
 # For all
 # 1. Importing and cleaning dataset (pulled from data_cleaning.R)
-# 2. Visualizing sample characteristics ??
+# 2. Visualizing sample characteristics 
 # RESEARCH QUESTION 1:
   # 3. Regression analysis on both datasets using mult_regress
 # RESEARCH QUESTION 2: 
@@ -59,9 +72,9 @@ nsduh <- nsduh %>%
 nsduh <- nsduh %>%
   # selecting vars of interest
   select(UD5ILALANY , UD5ILLANY,  IRPYUD5ALC, UD5OPIANY2, UD5CNSANY , 
-         UD5TRQSDANY, UD5PSYANY, SUTRTOSVPY3, INCOME, POVERTY3, 
+         UD5TRQSDANY, UD5PSYANY, IRPYUD5MRJ, SUTRTOSVPY3, INCOME, POVERTY3 ,
          IRSEX, NEWRACE2, COUTYP6 , IRINSUR4 , IRALCAGE , 
-         FUALC18 , CATAG6 , IRPYUD5MRJ) %>%
+         FUALC18 , CATAG6 ) %>%
   # not many missing values, and most are coded as such 
   na.omit()
 
@@ -130,6 +143,44 @@ nsduh_for_mr <- nsduh %>% mutate(alc_age = na_if(alc_age, 991))
 
 # 2. VISUALIZING SAMPLE CHARACTERISTICS
 
+# looking at sample statistics
+nsduh_samp_stats<- tbl_summary(nsduh, 
+            # sorting by treatment intiation
+            by = "any_treat",
+            # sorting categories by frequency rather than
+            # alpha order
+            sort = all_categorical(FALSE) ~ "frequency",
+            # including only the original cols and the total_SUDS col
+            include = c(2:18, 39),
+            # making labels nicer looking
+            label = list(drugSUD ~ "Any Drug SUD",
+                         alcSUD ~ "Alcohol SUD",
+                         opiSUD ~ "Opioid SUD",
+                         psySUD ~ "Psychotheraputic SUD",
+                         sed_trq_SUD ~ "Sedative/ Tranquilizer SUD",
+                         stimSUD ~ "Stimulant SUD",
+                         marjSUD ~ "Marijuana SUD",
+                         inc_lvl ~ "Level of Income",
+                         pov_lvl ~ "In Poverty",
+                         female ~ "Female",
+                         race_eth ~ "Race/ Ethnicity",
+                         metro_lvl ~ "Urban Location",
+                         any_ins ~ "Any Insurance Coverage",
+                         alc_age ~ "Age at First Drink",
+                         alc_b4_18 ~ "First Drink Before 18",
+                         age_cat ~ "Respondent Age",
+                         totalSUDs ~ "Number of Unique SUDs"),
+            # Getting the mean, min and max for cont var instead of median
+            statistic = list(all_continuous() ~ "{mean} ({min}, {max})")) %>%
+  # save as gt object so it can be saved using gtsave
+  as_gt()
+
+#visualize output
+nsduh_samp_stats
+
+# save the summary table 
+gtsave(nsduh_samp_stats, 
+       filename = "nsduh_samp_stats.png")
 
 
 #################################################################################

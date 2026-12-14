@@ -8,6 +8,17 @@ source("https://raw.githubusercontent.com/nicp2-ctrl/STAT1560_Final_Project/refs
 
 ################################################################################
 
+# load in packages
+library(tidyverse)
+library(dplyr)
+library(testthat)
+library(ggplot2)
+library(gt)
+library(gtsummary)
+library(gtable)
+library(broom)
+library(broom.helpers)
+
 # this file contains tests for sum_prob_res and is structured as follows
 # 1. Input check tests
 # 2. Creation of basic sample DF to check outputs

@@ -11,6 +11,11 @@ source("https://raw.githubusercontent.com/nicp2-ctrl/STAT1560_Final_Project/refs
 # load in data (just change the directory!)
 load("~/Downloads/Brown 26-27/STAT1560/final_proj/NSDUH_2025.Rdata")
 
+# load in packages
+library(tidyverse)
+library(dplyr)
+library(testthat)
+
 
 # This file contains tests, it is in 2 main sections with a data importation 
 # stage between the two
