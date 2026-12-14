@@ -342,6 +342,44 @@ no_interv_df <- gen_data(n = n,
     # it is unlikely with 1000 rows
     # SHOULD RETURN FALSE
     any(sapply(no_interv_df, function(col) all(col == 0))) 
+    
+# Generated sample characteristics
+genControl_samp_stats <- tbl_summary(no_interv_df, 
+                               # sorting by treatment initiation
+                               by = "any_treat",
+                               # sorting categories by frequency rather than
+                               # alpha order
+                              sort = all_categorical(FALSE) ~ "frequency",
+                               # making labels nicer looking
+                               label = list(drugSUD ~ "Any Drug SUD",
+                                            alcSUD ~ "Alcohol SUD",
+                                            opiSUD ~ "Opioid SUD",
+                                            psySUD ~ "Psychotheraputic SUD",
+                                            sed_trq_SUD ~ "Sedative/ Tranquilizer SUD",
+                                            stimSUD ~ "Stimulant SUD",
+                                            marjSUD ~ "Marijuana SUD",
+                                            inc_lvl ~ "Level of Income",
+                                            pov_lvl ~ "In Poverty",
+                                            female ~ "Female",
+                                            race_eth ~ "Race/ Ethnicity",
+                                            metro_lvl ~ "Urban Location",
+                                            any_ins ~ "Any Insurance Coverage",
+                                            alc_age ~ "Age at First Drink",
+                                            alc_b4_18 ~ "First Drink Before 18",
+                                            age_cat ~ "Respondent Age",
+                                            totalSUDs ~ "Number of Unique SUDs"),
+                               # Getting the mean, min and max for cont var instead of median
+                               statistic = list(all_continuous() ~ "{mean} ({min}, {max})")) %>%
+  # save as gt object so it can be saved using gtsave
+  as_gt()
+
+#visualize output
+genControl_samp_stats
+
+# save the summary table 
+gtsave(genControl_samp_stats, 
+       filename = "genControl_samp_stats.png")
+    
 
     
 ############################################################
@@ -383,6 +421,44 @@ interv_df <- gen_data(n = n,
   # it is unlikely with 1000 rows
   # SHOULD RETURN FALSE
   any(sapply(interv_df, function(col) all(col == 0))) 
+  
+# INTERVENTION SAMPLE CHARACTERISTICS
+# looking at sample statistics
+genInt_samp_stats <- tbl_summary(interv_df, 
+                                     # sorting by treatment initiation
+                                     by = "any_treat",
+                                     # sorting categories by frequency rather than
+                                     # alpha order
+                                     sort = all_categorical(FALSE) ~ "frequency",
+                                     # making labels nicer looking
+                                     label = list(drugSUD ~ "Any Drug SUD",
+                                                  alcSUD ~ "Alcohol SUD",
+                                                  opiSUD ~ "Opioid SUD",
+                                                  psySUD ~ "Psychotheraputic SUD",
+                                                  sed_trq_SUD ~ "Sedative/ Tranquilizer SUD",
+                                                  stimSUD ~ "Stimulant SUD",
+                                                  marjSUD ~ "Marijuana SUD",
+                                                  inc_lvl ~ "Level of Income",
+                                                  pov_lvl ~ "In Poverty",
+                                                  female ~ "Female",
+                                                  race_eth ~ "Race/ Ethnicity",
+                                                  metro_lvl ~ "Urban Location",
+                                                  any_ins ~ "Any Insurance Coverage",
+                                                  alc_age ~ "Age at First Drink",
+                                                  alc_b4_18 ~ "First Drink Before 18",
+                                                  age_cat ~ "Respondent Age",
+                                                  totalSUDs ~ "Number of Unique SUDs"),
+                                     # Getting the mean, min and max for cont var instead of median
+                                     statistic = list(all_continuous() ~ "{mean} ({min}, {max})")) %>%
+  # save as gt object so it can be saved using gtsave
+  as_gt()
+
+#visualize output
+genInt_samp_stats
+
+# save the summary table 
+gtsave(genInt_samp_stats, 
+       filename = "genInt_samp_stats.png")
 
 ################################################################################
 
