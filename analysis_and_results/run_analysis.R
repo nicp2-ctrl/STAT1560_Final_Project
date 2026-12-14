@@ -17,15 +17,21 @@ set.seed(1560)
 
 # This file contains the code for running an analysis of this project
 
-# Steps are as follows:
+# Steps are broken down by research question (RQ)
+# For all
 # 1. Importing and cleaning dataset (pulled from data_cleaning.R)
 # 2. Visualizing sample characteristics ??
-# 3. Generating 2 sample dataframes using gen_data, 
-  # A. NO INTERVENTION dataset and B. INTERVENTION dataset
-    # * Please allow 20 minutes for the generation of both datasets with the 
-    # given sample size. If the size of the sample is changed, this time will change
-# 4. Regression analysis on both datasets using mult_regress
-# 5. Creating visualizations for regression results
+# RESEARCH QUESTION 1:
+  # 3. Regression analysis on both datasets using mult_regress
+# RESEARCH QUESTION 2: 
+  # 4. Additional data cleaning
+  # 5. Generating 2 sample dataframes using gen_data, 
+    # A. NO INTERVENTION dataset and 
+    # B. INTERVENTION dataset
+      # * Please allow 30 minutes for the generation of both datasets with the 
+      # given sample size. 
+      # If the size of the sample is changed, this time will change
+# 6. Creating visualizations of proportion results
 
 
 # * DATA GENERATION WILL TAKE 20 MINUTES AT THE GIVEN SAMPLE SIZE
@@ -33,16 +39,22 @@ set.seed(1560)
 
 ################################################################################
 
-# 1. CLEANING AND PREPPING DATA FOR ANALYSIS (from data_cleaning.R)
+# 1. CLEANING AND PREPPING DATA FOR REGRESSION ANALYSIS (from data_cleaning.R)
+
+
+# load in data (just change the directory!)
+load("~/Downloads/Brown 26-27/STAT1560/final_proj/NSDUH_2025.Rdata")
+
+# 1. CLEANING DATA
 
 # renaming dataset from default
 nsduh <- NSDUH_2025
 
 # filtering data before to make the next steps potentially faster 
-
+nsduh <- nsduh %>%
   # filtering for only respondents who had a SUD in past year (PY)
   # 8,931 people, aligns with codebook
-nsduh <- nsduh %>% filter(UD5ILALANY == 1)
+  filter(UD5ILALANY == 1)
 
 nsduh <- nsduh %>%
   # selecting vars of interest
@@ -73,6 +85,74 @@ nsduh <- nsduh %>%
          "alc_age" = IRALCAGE,
          "alc_b4_18" = FUALC18,
          "age_cat" = CATAG6)
+
+# labeling values in data
+nsduh <- nsduh %>%
+  # labeling income values
+  mutate(inc_lvl = case_when(inc_lvl == 1 ~ "Less than $20,000",
+                             inc_lvl == 2 ~ "$20,000 - $49,999",
+                             inc_lvl == 3 ~ "$50,000 - $74,999",
+                             inc_lvl == 4 ~ "$75,000 or More")) %>%
+  # making poverty binary
+  mutate(pov_lvl = ifelse(pov_lvl == 1, 1, 0)) %>%
+  # making sex binary, w female as the category
+  mutate(female = ifelse(female == 2, 1, 0)) %>%
+  # coding insurance coverage binary rather than 1 and 2
+  mutate(any_ins = ifelse(any_ins == 1, 1, 0)) %>%
+  # making alc_b4_18 binary
+  mutate(alc_b4_18 = ifelse(alc_b4_18 == 1, 1, 0)) %>%
+  # labeling race/ eth
+  mutate(race_eth = case_when(race_eth == 1 ~ "NH White",
+                              race_eth == 2 ~ "NH Black",
+                              race_eth == 3 ~ "NH Native Am",
+                              race_eth == 4 ~ "NH Native HI or PI",
+                              race_eth == 5 ~ "NH Asian",
+                              race_eth == 6 ~ "NH Multi",
+                              race_eth == 7 ~ "Hispanic")) %>%
+  # labelling metro_lvl
+  mutate(metro_lvl = case_when(metro_lvl == 1 ~ "Large Metro",
+                               metro_lvl == 2 ~ "Small Metro",
+                               metro_lvl == 3 ~ "Non-Metro")) %>%
+  # labeling age 
+  mutate(age_cat = case_when(age_cat == 1 ~ "12-17 Years Old",
+                             age_cat == 2 ~ "18-25 Years Old",
+                             age_cat == 3 ~ "26-34 Years Old",
+                             age_cat == 4 ~ "35-49 Years Old",
+                             age_cat == 5 ~ "50-64 Years Old",
+                             age_cat == 6 ~ "65 or Older"))
+
+# SAVING DATA UNDER DIFFERENT NAME FOR MR ANALYSIS
+# and setting 991 values in first age of drinking to NA
+nsduh_for_mr <- nsduh %>% mutate(alc_age = na_if(alc_age, 991))
+
+
+################################################################################
+
+# 2. VISUALIZING SAMPLE CHARACTERISTICS
+
+
+
+#################################################################################
+# RESEARCH QUESTION 1
+#################################################################################
+
+# 3. PERFORM REGRESSION ANALYSIS ON GENERATED DATAFRAMES AND GENERATE FIGURES
+
+# REGRESSION ANALYSIS OF NSDUH DATAFRAME
+mult_regress(data = nsduh_for_mr,
+             outcomes = "any_treat",
+             demos = c("race_eth", "age_cat", "female", "metro_lvl",
+                       "inc_lvl", "pov_lvl"),
+             deps = c("alc_age", "totalSUDs"))
+
+
+
+################################################################################
+# RESEARCH QUESTION 2
+################################################################################
+
+# 4. ADDITIONAL CLEANING AND PREPPING DATA FOR DATA GENERATION 
+# (from data_cleaning.R) builds on preliminary cleaning from step 1
 
 # making new vars within dataset
 nsduh <- nsduh %>%
@@ -121,44 +201,6 @@ nsduh <- nsduh %>%
   mutate(alc_age = na_if(alc_age, 991))
 
 
-
-# labeling values in data
-nsduh <- nsduh %>%
-  # labeling income values
-  mutate(inc_lvl = case_when(inc_lvl == 1 ~ "Less than $20,000",
-                             inc_lvl == 2 ~ "$20,000 - $49,999",
-                             inc_lvl == 3 ~ "$50,000 - $74,999",
-                             inc_lvl == 4 ~ "$75,000 or More")) %>%
-  # making poverty binary
-  mutate(pov_lvl = ifelse(pov_lvl == 1, 1, 0)) %>%
-  # making sex binary, w female as the category
-  mutate(female = ifelse(female == 2, 1, 0)) %>%
-  # coding insurance coverage binary rather than 1 and 2
-  mutate(any_ins = ifelse(any_ins == 1, 1, 0)) %>%
-  # making alc_b4_18 binary
-  mutate(alc_b4_18 = ifelse(alc_b4_18 == 1, 1, 0)) %>%
-  # labeling race/ eth
-  mutate(race_eth = case_when(race_eth == 1 ~ "NH White",
-                              race_eth == 2 ~ "NH Black",
-                              race_eth == 3 ~ "NH Native Am",
-                              race_eth == 4 ~ "NH Native HI or PI",
-                              race_eth == 5 ~ "NH Asian",
-                              race_eth == 6 ~ "NH Multi",
-                              race_eth == 7 ~ "Hispanic")) %>%
-  # labelling metro_lvl
-  mutate(metro_lvl = case_when(metro_lvl == 1 ~ "Large Metro",
-                               metro_lvl == 2 ~ "Small Metro",
-                               metro_lvl == 3 ~ "Non-Metro")) %>%
-  # labeling age 
-  mutate(age_cat = case_when(age_cat == 1 ~ "12-17 Years Old",
-                             age_cat == 2 ~ "18-25 Years Old",
-                             age_cat == 3 ~ "26-34 Years Old",
-                             age_cat == 4 ~ "35-49 Years Old",
-                             age_cat == 5 ~ "50-64 Years Old",
-                             age_cat == 6 ~ "65 or Older"))
-
-
-# ADDITIONAL CLEANING FOR DATA GENERATION FUNCTIONS
 # in order for extract prob to work effectively in 
 # in gen_data, it needs a corresponding column for all characteristics
 
@@ -197,18 +239,12 @@ nsduh <- nsduh %>%
   mutate(no_marjSUD = ifelse(marjSUD == 1, 0, 1))
 
 
-################################################################################
-
-# 2. VISUALIZING SAMPLE CHARACTERISTICS
-
-
-
 
 ###############################################################################
 
-# 3. GENERATING SAMPLE DATAFRAMES USING GEN_DATA FUNCTION
+# 5. GENERATING SAMPLE DATAFRAMES USING GEN_DATA FUNCTION
 
-# PLEASE ALLOW ABOUT 20 MINUTES FOR DATA GENERATION
+# PLEASE ALLOW ABOUT 30 MINUTES FOR DATA GENERATION
 
 # this function is slow, and takes about a minute to generate 100 rows,
 # so generating 2 1000 observation datasets will take about 20 minutes
@@ -218,7 +254,7 @@ nsduh <- nsduh %>%
 n <- 1000
 
 #######################################################
-# 3A. NO TREATMENT DATASET
+# 5A. NO TREATMENT DATASET
 
 # generating 1000 row NO INTERVENTION dataset
 no_interv_df <- gen_data(n = n,
@@ -258,7 +294,7 @@ no_interv_df <- gen_data(n = n,
 
     
 ############################################################
-# 3B. INTERVENTION DATASET
+# 5B. INTERVENTION DATASET
 
 # generating 1000 row intervention dataset
 interv_df <- gen_data(n = n,
@@ -297,17 +333,14 @@ interv_df <- gen_data(n = n,
   # SHOULD RETURN FALSE
   any(sapply(interv_df, function(col) all(col == 0))) 
 
+################################################################################
 
-#################################################################################
-  
-# 4. PERFORM REGRESSION ANALYSIS ON GENERATED DATAFRAMES AND GENERATE FIGURES
-  
-# 4A. REGRESSION ANALYSIS OF NO INTERVENTION DATAFRAME
-  mult_regress(data = no_interv_df)
   
   
-# 4B. REGRESSION ANALYSIS OF INTERVENTION DATAFRAME
-  mult_regress(data = interv_df)
+# comparing outputs 
+
+  
+  
 
 
 
