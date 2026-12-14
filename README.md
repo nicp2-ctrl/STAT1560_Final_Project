@@ -80,7 +80,7 @@ They will be explained in basic terms here:
 
     1.  Input: gen_data() output with specific columns relating to the intervention.
 
-    2.  Output: Summary table of the percentage of people in each affected group who inititated treatment that performs a prop.test to signal statistically significant differences between proportions. Includes a graph showing these proportions as percentages.
+    2.  Output: Summary table of the percentage of people in each affected group who initiated treatment that performs a prop.test to signal statistically significant differences between proportions. Includes a graph showing these proportions as percentages.
 
 ```{r}
 #####################
@@ -260,10 +260,10 @@ While this targeted intervention might not have increased the overall treatment 
 
 ## Sources
 
-[**Intervention study**]{.underline}:
+**Intervention study**:
 
 Morgenstern, J., Blanchard, K. A., McCrady, B. S., McVeigh, K. H., Morgan, T. J., & Pandina, R. J. (2006). Effectiveness of Intensive Case Management for Substance-Dependent Women Receiving Temporary Assistance for Needy Families. *American Journal of Public Health*, *96*(11), 1899–2079.
 
-[**Dataset:**]{.underline}
+**Dataset:**:
 
 "U.S. Department of Health and Human Services, Substance Abuse and Mental Health Services Administration, Center for Behavioral Health Statistics and Quality. (2026). National Survey on Drug Use and Health 2025 (puf2025_102326). Retrieved from <https://www.samhsa.gov/data/data-we-collect/nsduh-national-survey-drug-use-and-health/datafiles/2025#data_users_guide>
