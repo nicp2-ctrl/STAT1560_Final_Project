@@ -1,7 +1,5 @@
 ------------------------------------------------------------------------
 
-editor_options: markdown: wrap: 72 ---
-
 # STAT1560_Final_Project
 
 ## Introduction
@@ -230,6 +228,7 @@ sum_prob_res <- function(control, treatment)
 ```
 
 ### Packages
+
 This analysis is dependent on several packages, we recommend loading them in, or installing them if you have not.
 
 ```{r}
@@ -248,10 +247,23 @@ library(magrittr)
 ```
 
 ## Results of Analysis
-Tables and figures may be alluded to in this section, these are stored in the `analysis_and_results` folder in the repository
+
+Tables and figures may be alluded to in this section, these are stored in the `analysis_and_results` folder in the repository.
 
 ### Research Question 1
 
 ### Research Question 2
 
+In comparing the intervention sample with our control sample, we can see that there was very little change in the percentage of the overall sample that initiated treatment between the two groups. This is a similar story for women, with no increase in treatment initiation for women in the treatment group. However, we see a significant increase in the percentage of those that are below the poverty line (from 16%-24%), and especially women living below the poverty line (from 15%-27%), who initiated SUD treatment. These differences were found to be statistically significant at the p\<0.05 level, indicating that the implementation of the intervention did result in a significant increase in the treatment-seeking behaviors of some affected, vulnerable populations within our sample.
 
+While this targeted intervention might not have increased the overall treatment initiation behaviors of our simulated sample, it did significantly increase the odds of people, especially women, living in poverty seeking treatment. This shows the potential benefits of these targeted interventions, especially ones that are built into existing social support services. This model also shows the potential benefits to utilizing a simulated treatment model for gauging the effectiveness of an intervention on a larger scale. We recommend future research be done with multiple targeted interventions performed in separate simulations as well as in an overall model to see what combination of targeted treatments might result in the most notable overall increase in treatment-seeking behaviors.
+
+## Sources
+
+[**Intervention study**]{.underline}:
+
+Morgenstern, J., Blanchard, K. A., McCrady, B. S., McVeigh, K. H., Morgan, T. J., & Pandina, R. J. (2006). Effectiveness of Intensive Case Management for Substance-Dependent Women Receiving Temporary Assistance for Needy Families. *American Journal of Public Health*, *96*(11), 1899–2079.
+
+[**Dataset:**]{.underline}
+
+"U.S. Department of Health and Human Services, Substance Abuse and Mental Health Services Administration, Center for Behavioral Health Statistics and Quality. (2026). National Survey on Drug Use and Health 2025 (puf2025_102326). Retrieved from <https://www.samhsa.gov/data/data-we-collect/nsduh-national-survey-drug-use-and-health/datafiles/2025#data_users_guide>
